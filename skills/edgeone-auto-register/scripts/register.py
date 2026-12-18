@@ -43,7 +43,7 @@ USAGE
   python3 scripts/register.py --list
   python3 scripts/register.py --check
 
-For machine integration (used by the zhuque-ai-detect-skill fork), pass
+For machine integration (used by scripts/zhuque_auto.py and other skills), pass
 --provision-out FILE to receive the new account fields including
 MAKERS_API_KEY as 0600 JSON. Accounts default to user config when the skill is
 installed outside the repo; override with --accounts-file or
