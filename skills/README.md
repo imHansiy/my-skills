@@ -9,5 +9,4 @@
   - 生成或维护 Odoo 模块文档与 `static/description/index.html`
   - 恢复 Odoo.sh 备份并配置 `odoo.conf`
 - `qwen3-tts-daggr-ui`：HuggingFace Space `Qwen3-TTS-Daggr-UI` 的声音克隆 / 语音合成 / 音色设计 / 音频转写。该 Space 不是 Gradio，走自定义 WebSocket 节点图协议，封装为 `scripts/qwen3tts.py` CLI。
-- `edgeone-auto-register`：纯协议自动注册腾讯 EdgeOne 账号并开通 Makers、创建 Models API Key，支持查询/探活与 `--provision-out` 供其他技能集成。
-- `zhuque-ai-detect-skill`：腾讯朱雀 AI 检测（文本/分段/批量/对照，企业 Pro 支持图片）；未配置 Key、Key 失效或额度耗尽时自动调用内置 `edgeone_register.py` 注册新 EdgeOne 账号并换用新 Makers API Key。
+- `edgeone-auto-register`：纯协议自动注册腾讯 EdgeOne 账号并开通 Makers、创建 Models API Key，支持查询/探活与 `--provision-out` 供其他技能集成；同时提供官方 `zhuque-ai-detect-skill` 的无侵入自动补号包装脚本 `scripts/zhuque_auto.py`（官方 skill 保持原样、可随时更新）。
