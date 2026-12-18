@@ -1,0 +1,4 @@
+interface:
+  display_name: "朱雀 AI 检测"
+  short_description: "通过 EdgeOne Makers 检测文本；无 Key 或额度耗尽时自动注册新号并换用新 Key"
+  default_prompt: "用 $zhuque-ai-detect-skill 通过普通 Makers API 检测这篇稿件，并列出值得复核的段落。"

@@ -1,0 +1,10 @@
+{
+  "version": "1.0.0",
+  "organization": "Personal",
+  "date": "2026-12-18",
+  "abstract": "Tencent Zhuque AI content detection via EdgeOne Makers API, with automatic EdgeOne account registration and Makers API key rotation when the key is missing or quota is exhausted. Based on byteee-com/zhuque-ai-detect-skill.",
+  "references": [
+    "https://github.com/byteee-com/zhuque-ai-detect-skill",
+    "https://edgeone.ai/register"
+  ]
+}

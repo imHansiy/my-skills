@@ -1,0 +1,10 @@
+{
+  "version": "1.0.0",
+  "organization": "Personal",
+  "date": "2026-12-18",
+  "abstract": "Protocol-only Tencent EdgeOne (edgeone.ai) account registration and EdgeOne Makers Models API key provisioning, with automatic key rotation for zhuque-ai-detect-skill.",
+  "references": [
+    "https://edgeone.ai/register",
+    "https://console.tencentcloud.com/edgeone/makers"
+  ]
+}
