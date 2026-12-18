@@ -135,8 +135,8 @@ def find_auto_register_script():
     else:
         script_dir = Path(__file__).resolve().parent
         skill_dir = script_dir.parent
-        candidates.append(script_dir / "edgeone_register.py")
         candidates.append(skill_dir.parent / "edgeone-auto-register" / "scripts" / "register.py")
+        candidates.append(script_dir / "edgeone_register.py")
         for root in (
             Path.home() / ".claude" / "skills",
             Path.home() / ".agents" / "skills",
