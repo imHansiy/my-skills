@@ -1,0 +1,11 @@
+{
+  "version": "0.1.0",
+  "organization": "Personal",
+  "date": "2026-12-23",
+  "abstract": "Protocol-only login for Tongyi Tingwu (tingwu.aliyun.com) via QR code, Aliyun account password, or SMS. Reuses saved cookies by default and writes login_aliyunid_ticket to ~/.tingwu/ticket.json for the tingwu-python skill.",
+  "references": [
+    "https://tingwu.aliyun.com/home",
+    "https://account.aliyun.com/login/mini_login_embedder.htm",
+    "https://passport.aliyun.com/havanaone/login/login.htm"
+  ]
+}

@@ -40,7 +40,14 @@ c = TingwuClient(ticket=Ticket.load().value)   # 不能写 TingwuClient()
 
 ticket 会过期，且**重新登录后轮换**（旧的立即失效），只能重新取一个。
 
-**通用做法** —— 从浏览器 DevTools 复制，不需要任何抓包软件：
+优先用同仓库的 `tingwu-protocol-login` skill 自动刷新：
+
+```bash
+cd ../tingwu-protocol-login
+python3 scripts/login.py login    # 复用已保存 cookie；失效时再执行 qr 扫码
+```
+
+也可以从浏览器 DevTools 手动复制（不需要任何抓包软件）：
 
 1. 打开 tingwu.aliyun.com 登录后按 F12
 2. Application → Cookies → `https://tingwu.aliyun.com`
