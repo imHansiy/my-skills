@@ -133,6 +133,7 @@ class HttpClient:
         url: str,
         *,
         form: Optional[Dict[str, Any]] = None,
+        json_body: Optional[Any] = None,
         headers: Optional[Dict[str, str]] = None,
         referer: Optional[str] = None,
         origin: Optional[str] = None,
@@ -144,11 +145,16 @@ class HttpClient:
             "Accept": "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8",
         }
         data: Optional[bytes] = None
+        if form is not None and json_body is not None:
+            raise ValueError("form 与 json_body 只能传一个")
         if form is not None:
             data = urllib.parse.urlencode(
                 {k: _js_value(v) for k, v in form.items() if v is not None}
             ).encode("utf-8")
             hdrs["Content-Type"] = "application/x-www-form-urlencoded; charset=UTF-8"
+        elif json_body is not None:
+            data = json.dumps(json_body, ensure_ascii=False).encode("utf-8")
+            hdrs["Content-Type"] = "application/json"
         if referer:
             hdrs["Referer"] = referer
         if origin:
@@ -157,7 +163,8 @@ class HttpClient:
             xsrf = get_cookie(self.cookie_jar, "XSRF-TOKEN")
             if xsrf:
                 hdrs.setdefault("X-XSRF-TOKEN", xsrf)
-            hdrs.setdefault("X-Requested-With", "XMLHttpRequest")
+            if json_body is None:
+                hdrs.setdefault("X-Requested-With", "XMLHttpRequest")
         if headers:
             hdrs.update(headers)
 
@@ -940,6 +947,55 @@ def extract_user_fields(verified: Dict[str, Any]) -> Dict[str, str]:
     return fields
 
 
+def client_from_ticket_file(
+    path: Optional[Path] = None,
+    *,
+    timeout: float = 30.0,
+    debug: bool = False,
+) -> Optional[HttpClient]:
+    target = path if path is not None else DEFAULT_TICKET_FILE
+    if not target.is_file():
+        return None
+    try:
+        data = json.loads(target.read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError):
+        return None
+    value = data.get("value") if isinstance(data, dict) else None
+    if not isinstance(value, str) or not value:
+        return None
+    jar = http.cookiejar.CookieJar()
+    add_cookie(jar, TINGWU_TICKET_COOKIE, value, ".aliyun.com", "/", False, None)
+    return HttpClient(cookie_jar=jar, timeout=timeout, debug=debug)
+
+
+def gain_daily(client: HttpClient) -> Dict[str, Any]:
+    """每日签到（幂等）：调用 /subscription/equity/gainEquity。"""
+    resp = client.request(
+        "POST",
+        TINGWU_BASE + "/api/subscription/equity/gainEquity?c=web",
+        json_body={"equityType": "daily_sign_in", "equityCode": "every_day"},
+        headers={
+            "Accept": "application/json",
+            "Referer": TINGWU_HOME,
+            "Origin": TINGWU_BASE,
+        },
+    )
+    if resp.status != 200:
+        raise LoginError(f"签到请求失败: HTTP {resp.status}")
+    payload = resp.json()
+    if not isinstance(payload, dict):
+        raise ProtocolError("签到响应格式异常")
+    if not payload.get("success"):
+        code = payload.get("code")
+        if code == "CMN.NotLogin":
+            raise LoginError("登录态已失效，请先运行 login.py login 或 qr")
+        raise LoginError(str(payload.get("message") or code or "签到失败"))
+    data = payload.get("data")
+    if not isinstance(data, dict):
+        raise ProtocolError("签到响应缺少 data")
+    return data
+
+
 # ---------------------------------------------------------------------------
 # 扫码登录
 # ---------------------------------------------------------------------------
@@ -1680,6 +1736,40 @@ def _cmd_probe(args: argparse.Namespace) -> int:
     return 0
 
 
+def _cmd_checkin(args: argparse.Namespace) -> int:
+    accounts_path = resolve_accounts_path(args)
+    client: Optional[HttpClient] = None
+    try:
+        fields, _label = find_account(accounts_path, args.label)
+        cookies = fields.get("COOKIES") or []
+        if cookies:
+            client = HttpClient(
+                cookie_jar=load_cookie_jar(cookies),
+                timeout=args.timeout,
+                debug=args.debug,
+            )
+    except LoginError:
+        client = None
+    if client is None:
+        ticket_path = Path(args.ticket_file).expanduser() if args.ticket_file else None
+        client = client_from_ticket_file(ticket_path, timeout=args.timeout, debug=args.debug)
+    if client is None:
+        raise LoginError("未找到已保存的 cookie 或 ticket，请先运行 login.py login 或 qr")
+
+    data = gain_daily(client)
+    if args.json:
+        print(json.dumps(data, ensure_ascii=False, indent=2))
+        return 0
+    max_seconds = int(data.get("maxTimeFlow") or 0)
+    print(f"签到日期: {data.get('gainDate') or data.get('currentDate') or '-'}")
+    print(f"今日已领: {data.get('isAlreadyGain')}")
+    print(f"连续签到: {data.get('count')} 天")
+    print(f"时长上限: {max_seconds // 3600} 小时")
+    if data.get("exceedMaxTimeFlow"):
+        print("提示: 当前时长已达上限")
+    return 0
+
+
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         description="通义听悟（tingwu.aliyun.com）协议登录工具",
@@ -1756,6 +1846,13 @@ def build_parser() -> argparse.ArgumentParser:
     p_probe = sub.add_parser("probe", help="探测登录页参数（不执行登录）")
     add_common(p_probe)
     p_probe.set_defaults(func=_cmd_probe)
+
+    p_checkin = sub.add_parser("checkin", aliases=["signin"], help="每日签到（复用已保存 cookie / ticket）")
+    add_common(p_checkin)
+    p_checkin.add_argument("--label", default=None, help="账号标签")
+    p_checkin.add_argument("--ticket-file", default=None, help="ticket 文件路径（默认 ~/.tingwu/ticket.json）")
+    p_checkin.add_argument("--json", action="store_true", help="输出 JSON")
+    p_checkin.set_defaults(func=_cmd_checkin)
 
     return parser
 

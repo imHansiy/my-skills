@@ -282,6 +282,36 @@ class LocalServerTest(unittest.TestCase):
                     self.send_response(404)
                     self.end_headers()
 
+            def do_POST(self):  # noqa: N802
+                length = int(self.headers.get("Content-Length") or 0)
+                raw = self.rfile.read(length) if length else b""
+                if self.path.startswith("/api/subscription/equity/gainEquity"):
+                    request_body = json.loads(raw.decode("utf-8")) if raw else {}
+                    self.server.last_checkin_body = request_body  # type: ignore[attr-defined]
+                    body = json.dumps({
+                        "success": True,
+                        "code": "0",
+                        "message": "success",
+                        "data": {
+                            "equityType": "daily_sign_in",
+                            "equityCode": "every_day",
+                            "gainDate": "2026-12-23",
+                            "count": 68,
+                            "maxTimeFlow": 1440000,
+                            "timeFlow": 0,
+                            "isAlreadyGain": True,
+                            "exceedMaxTimeFlow": False,
+                        },
+                    }).encode("utf-8")
+                    self.send_response(200)
+                    self.send_header("Content-Type", "application/json")
+                    self.send_header("Content-Length", str(len(body)))
+                    self.end_headers()
+                    self.wfile.write(body)
+                else:
+                    self.send_response(404)
+                    self.end_headers()
+
         self.server = ThreadingHTTPServer(("127.0.0.1", 0), Handler)
         self.thread = threading.Thread(target=self.server.serve_forever, daemon=True)
         self.thread.start()
@@ -302,6 +332,19 @@ class LocalServerTest(unittest.TestCase):
         resp = login.follow_url(client, self.base + "/set-cookie")
         self.assertEqual(resp.url, self.base + "/done")
         self.assertEqual(login.get_cookie(client.cookie_jar, "login_aliyunid_pk"), "12345")
+
+    def test_gain_daily_posts_expected_body(self) -> None:
+        client = login.HttpClient()
+        with mock.patch.object(login, "TINGWU_BASE", self.base), \
+                mock.patch.object(login, "TINGWU_HOME", self.base + "/home"):
+            data = login.gain_daily(client)
+        self.assertEqual(data["count"], 68)
+        self.assertTrue(data["isAlreadyGain"])
+        self.assertEqual(data["maxTimeFlow"], 1440000)
+        self.assertEqual(self.server.last_checkin_body, {  # type: ignore[attr-defined]
+            "equityType": "daily_sign_in",
+            "equityCode": "every_day",
+        })
 
     def test_complete_login_follows_iframe_redirect_url(self) -> None:
         client = login.HttpClient()

@@ -10,4 +10,4 @@
   - 恢复 Odoo.sh 备份并配置 `odoo.conf`
 - `qwen3-tts-daggr-ui`：HuggingFace Space `Qwen3-TTS-Daggr-UI` 的声音克隆 / 语音合成 / 音色设计 / 音频转写。该 Space 不是 Gradio，走自定义 WebSocket 节点图协议，封装为 `scripts/qwen3tts.py` CLI。
 - `edgeone-auto-register`：纯协议自动注册腾讯 EdgeOne 账号并开通 Makers、创建 Models API Key，支持查询/探活与 `--provision-out` 供其他技能集成；同时提供官方 `zhuque-ai-detect-skill` 的无侵入自动补号包装脚本 `scripts/zhuque_auto.py`（官方 skill 保持原样、可随时更新）。
-- `tingwu-protocol-login`：通义听悟（tingwu.aliyun.com）纯协议登录，支持扫码、阿里云账密与短信登录；默认复用已保存 cookie，并把 `login_aliyunid_ticket` 写入 `~/.tingwu/ticket.json` 供 `tingwu-python` 使用。
+- `tingwu-protocol-login`：通义听悟（tingwu.aliyun.com）纯协议登录与每日签到，支持扫码、阿里云账密与短信登录；默认复用已保存 cookie，并把 `login_aliyunid_ticket` 写入 `~/.tingwu/ticket.json` 供 `tingwu-python` 使用。

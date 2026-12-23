@@ -33,6 +33,10 @@ python3 scripts/login.py sms --phone '13800000000'
 # 校验已保存的登录态
 python3 scripts/login.py check --label default
 
+# 每日签到（复用已保存 cookie / ticket）
+python3 scripts/login.py checkin
+python3 scripts/login.py checkin --json
+
 # 查看本地账号（不输出 cookie）
 python3 scripts/login.py list
 
@@ -246,6 +250,22 @@ FastLogin 的租户参数：
 阿里云可能对密码/短信接口弹出滑块或 `baxia` 风控验证；脚本会在服务端返回错误提示时直接报出该提示。
 遇到风控时优先使用扫码登录。
 
+### 5. 每日签到
+
+```text
+POST https://tingwu.aliyun.com/api/subscription/equity/gainEquity?c=web
+Content-Type: application/json
+Cookie: login_aliyunid_ticket=<ticket>
+
+{"equityType":"daily_sign_in","equityCode":"every_day"}
+```
+
+- 接口幂等：当天已签到时返回 `isAlreadyGain: true`。
+- 响应字段：`count`（连续签到天数）、`gainDate` / `lastGainDate`、`isAlreadyGain`、
+  `maxTimeFlow`（时长上限，秒）、`timeFlow`、`exceedMaxTimeFlow`。
+- 脚本 `checkin` 命令优先使用账号文件中的 cookie；没有账号文件时回退读取
+  `~/.tingwu/ticket.json`，只带 `login_aliyunid_ticket` cookie 即可调用。
+
 ## 接口一览
 
 | 接口 | 用途 |
@@ -261,6 +281,7 @@ FastLogin 的租户参数：
 | `GET https://account.aliyun.com/login/st_login.htm` | 扫码成功换登录 cookie |
 | `GET https://account.aliyun.com/login/login_aliyun.htm` | 密码/短信成功换登录 cookie |
 | `GET https://tingwu.aliyun.com/api/account/v2/user/info` | 校验登录态 / 用户信息 |
+| `POST https://tingwu.aliyun.com/api/subscription/equity/gainEquity?c=web` | 每日签到 / 连续签到天数 |
 | `GET https://tingwu.aliyun.com/home` | 首页 `window._USER_` |
 
 ## 实测记录
@@ -286,6 +307,7 @@ FastLogin 的租户参数：
   `aliyun_country`、`aliyun_lang` 约 30 天。
 - 脚本会把会话 cookie 一并保存在 `COOKIES` 中并继续发送；`export` 写出的 Netscape
   文件中会话 cookie 的过期时间写为 `0`，保证 `curl` 能正常读取并发送。
+- 每日签到接口实测返回 `count=68`、`isAlreadyGain=true`、`maxTimeFlow=1440000`（400 小时）。
 
 ## 测试
 
