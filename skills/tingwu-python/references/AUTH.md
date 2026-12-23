@@ -89,6 +89,20 @@ python whoami.py            # 或 python -m tingwu check
 失效时接口返回 `CMN.NotLogin`。ticket 会过期，且**重新登录后轮换**
 （旧的立即失效），所以过期了只能重新取一个。
 
+## 自动化登录：tingwu-protocol-login skill
+
+同仓库的 `tingwu-protocol-login` skill 提供纯协议登录（扫码 / 阿里云账密 / 短信），默认复用已保存的 cookie，并把新的 `login_aliyunid_ticket` 写入 `~/.tingwu/ticket.json`。遇到 `CMN.NotLogin` 或需要首次登录时，可以优先使用：
+
+```bash
+cd ../tingwu-protocol-login
+
+python3 scripts/login.py login    # 复用已保存 cookie，有效时直接刷新 ticket
+python3 scripts/login.py qr       # 复用失效时扫码登录
+python3 scripts/login.py check    # 校验登录态
+```
+
+登录完成后回到 `tingwu-python/scripts` 运行 `python3 whoami.py` 验证即可。
+
 ## 其它途径（优先级低）
 
 - **浏览器 CDP**：`extract_ticket_from_cdp()`，需浏览器以
