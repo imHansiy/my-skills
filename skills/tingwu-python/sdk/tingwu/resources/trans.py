@@ -11,21 +11,36 @@ from typing import Any, Iterator, Optional, Sequence
 
 from ..exceptions import APIError
 
-#: 转写状态码（实测）
-STATUS_UPLOADING = 0  # 上传中/转写中（取决于是否有 transStartTime）
-STATUS_SUCCESS = 1
+#: 转写状态码（与前端 TransFileStatus 对齐，实测）
+#: 0=转写成功 / 1=转写中 / 2=转写失败 / 3=上传成功 / 4=等待上传 / 5=上传中
+STATUS_SUCCESS = 0
+STATUS_TRANSLATING = 1
 STATUS_FAILED = 2
-STATUS_QUEUING = 3
-STATUS_TRANSLATING = 4
-STATUS_PAUSED = 11
+STATUS_UPLOAD_SUCCESS = 3
+STATUS_UPLOAD_WAITING = 4
+STATUS_UPLOADING = 5
+STATUS_RECYCLE = 9
+STATUS_NONE = 10
+STATUS_UPLOAD_TASK_FAILED = 11
+STATUS_UPLOAD_FAILED = 100
+STATUS_UPLOAD_FAILED_NETWORK = 200
+
+#: 兼容旧名称：队列/暂停态没有独立线上值，映射到转写中/失败。
+STATUS_QUEUING = STATUS_TRANSLATING
+STATUS_PAUSED = STATUS_FAILED
 
 STATUS_NAMES = {
-    0: "processing",
-    1: "success",
+    0: "success",
+    1: "translating",
     2: "failed",
-    3: "queuing",
-    4: "translating",
-    11: "paused",
+    3: "upload-success",
+    4: "upload-waiting",
+    5: "uploading",
+    9: "recycle",
+    10: "none",
+    11: "upload-task-fail",
+    100: "upload-fail",
+    200: "upload-fail-network",
 }
 
 #: 扩展名 -> (OSS Content-Type, 是否视频)。
@@ -721,7 +736,7 @@ class TransResource:
             quiet: True 不打印进度。
 
         Returns:
-            最后一次 :meth:`status` 的条目。``status`` 为 1 表示成功，
+            最后一次 :meth:`status` 的条目。``status`` 为 0 表示成功，
             2 表示失败，超时则为 ``"timeout"``。
         """
         import time

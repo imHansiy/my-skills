@@ -80,8 +80,10 @@ def main() -> int:
         print(f"  python scripts/get_result.py {trans_id} --format srt")
         return 0
 
-    ok = c.trans.wait(trans_id, timeout=args.timeout, interval=args.interval)
-    print(f"转写{'完成' if ok else '超时'}")
+    st = c.trans.wait(trans_id, timeout=args.timeout, interval=args.interval)
+    if st.get("status") != 0:
+        die(f"转写未完成（status={st.get('status')}），跳过导出")
+    print("转写完成")
 
     paths = c.export.save(
         trans_id,

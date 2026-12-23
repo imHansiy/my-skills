@@ -35,6 +35,7 @@ from _bootstrap import client, out, die, add_common, apply_sdk_arg
 | `list_trans.py` | 转写记录列表 | 读 |
 | `search.py` | 按名称搜记录 | 读 |
 | `get_result.py` | 取全文 / SRT / VTT / MD，可写文件 | 读 |
+| `video.py` | **上传视频 → 等转写 → 字幕 + AI 总结一条命令** | 写 |
 | `trash.py` | 回收站：列表 / 还原 / 彻底删除 / 清空 | 读写 |
 | `upload.py` | **上传音视频，可选等完直接导出** | 写 |
 | `wait_trans.py` | 等转写完成，可选随后导出 | 读 |
@@ -140,6 +141,13 @@ ticket 从 F12 → Application → Cookies → `login_aliyunid_ticket` 的 Value
 **仅限装了 anything-analyzer 的环境**：`python refresh_ticket.py` 可全自动。
 细节见 [../references/AUTH.md](../references/AUTH.md)。
 细节见 [../references/AUTH.md](../references/AUTH.md)。
+
+**上传视频 → 转写 → 字幕 + 总结**（一条命令）：
+
+```bash
+python video.py 会议.mp4 --out-dir ./out
+# 生成：会议_原文.srt / .md、会议_summary.md / _summary.json
+```
 
 **上传视频 → 转写 → 拿 SRT**（一条命令）：
 

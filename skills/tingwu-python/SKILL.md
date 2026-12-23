@@ -74,6 +74,18 @@ cd <skill>/scripts
 python upload.py 视频.mp4 --dir "工作/odoo" --wait --format srt --out-dir ./out
 ```
 
+**上传视频并一次拿到字幕 + AI 总结**（推荐）：
+
+```bash
+python video.py 会议.mp4 --out-dir ./out
+# 输出：<标题>_原文.srt / .md、<标题>_summary.md / _summary.json
+python video.py 会议.mp4 --lang en --format srt,md,vtt --out-dir ./out
+python video.py 会议.mp4 --format srt,md,docx,pdf --no-summary
+```
+
+`video.py` 会等待转写完成、轮询 AI 摘要（全文/议程/角色摘要、关键词、待办），
+短视频/短音频可能返回 `TEXT_TOO_SHORT`（摘要状态 3）。
+
 - `--dir` 接受**文件夹名、路径或 dirId**（`工作/odoo` → 319289；缺省 0 = 默认文件夹）。
   名字找不到会**报错**，不会静默落到根目录。不知道有哪些文件夹就先跑
   `python list_dirs.py`。
@@ -107,6 +119,7 @@ python get_result.py <transId> --info          # 句数/时长/说话人
 | `list_trans.py [--status history\|all]` | 转写记录列表 |
 | `search.py 关键词` | 按名称搜 |
 | `get_result.py ID [--format srt\|vtt\|md\|text]` | 读结果，可 `-o` 写文件 |
+| `video.py 视频.mp4` | **上传 → 等转写 → 字幕 + AI 总结一条命令完成** |
 | `trash.py` | 回收站 |
 | `export.py ID --format srt` | 官方导出 |
 | `batch_export.py ID... --format srt` | 批量导出 |

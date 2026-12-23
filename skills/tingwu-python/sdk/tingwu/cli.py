@@ -373,7 +373,7 @@ def cmd_upload(args: argparse.Namespace) -> int:
     code = st.get("status")
     if args.json:
         print(json.dumps({"status": code, "transId": trans_id}, ensure_ascii=False))
-    if code != 1:
+    if code != 0:
         print(f"转写未完成（status={code}），跳过导出。", file=sys.stderr)
         return 1
     if not args.json:

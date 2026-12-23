@@ -30,13 +30,14 @@ def main() -> int:
     apply_sdk_arg(args.sdk)
     c = client()
 
-    ok = c.trans.wait(
+    st = c.trans.wait(
         args.trans_id, timeout=args.timeout, interval=args.interval
     )
-    if not ok:
-        out({"transId": args.trans_id, "done": False}, as_json=args.json)
+    if st.get("status") != 0:
+        out({"transId": args.trans_id, "done": False, "status": st.get("status")},
+            as_json=args.json)
         if not args.json:
-            print("等待超时，转写尚未完成")
+            print(f"等待超时或转写失败（status={st.get('status')}）")
         return 1
 
     if args.then_export:

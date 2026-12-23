@@ -42,7 +42,7 @@ c = TingwuClient(ticket=Ticket.load().value)   # ticket 必须显式传
 | `upload_file(path, *, title, dir, **kw)` | 上传本地文件；`dir` 接受名 / 路径 / dirId |
 | `upload_bytes(data, *, title, dir, content_type, is_video)` | 上传字节；类型可省略自动推断 |
 | `resolve_dir_id(dir)` | 文件夹名 → dirId；找不到抛 `ValueError` |
-| `wait(trans_id, *, timeout=3600, interval=10)` | 轮询到 status 1/2 |
+| `wait(trans_id, *, timeout=3600, interval=10)` | 轮询到 status 0（成功）/ 2（失败） |
 | `delete(trans_id)` | 软删（`permanent=False`，服务端只接受这个） |
 | `delete_from_share(trans_id)` | 从分享中删 |
 | `parse_net_source(url)` / `query_net_source` | 播客链接解析 |

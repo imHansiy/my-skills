@@ -5,7 +5,7 @@
 
 - **SDK**（`sdk/`）：协议级 Python 包 `tingwu`，165 个 action 的路由表、
   资源化封装（`c.trans` / `c.lab` / `c.discover` / `c.collect` …）、CLI。
-- **脚本**（`scripts/`）：25 个开箱即用的命令行工具，自带 SDK 定位、ticket
+- **脚本**（`scripts/`）：26 个开箱即用的命令行工具，自带 SDK 定位、ticket
   加载、登录态检查、UTF-8 输出。
 
 ## 目录结构
@@ -14,7 +14,7 @@
 tingwu-python/
 ├─ SKILL.md              # 技能入口（AI 读这个）
 ├─ references/           # API / AUTH / CLI 细节文档
-├─ scripts/              # 25 个可执行脚本
+├─ scripts/              # 26 个可执行脚本
 └─ sdk/                  # Python 包源码（tingwu/）+ 测试 + 示例
 ```
 
@@ -42,6 +42,7 @@ python scripts/upload.py 录音.mp3 --dir 工作/odoo --wait --format docx
 | `whoami.py` | 检查登录态 / 剩余时长 |
 | `list_dirs.py` / `list_trans.py` / `search.py` | 浏览文件夹与记录 |
 | `upload.py` | 上传本地音视频，`--wait` 等转写完并直接导出 |
+| `video.py` | 上传视频并一次拿到字幕 + AI 总结 |
 | `netsource.py` | 播客 / 视频链接转写 |
 | `export.py` / `batch_export.py` | 导出 docx / pdf / srt / md（单条 / 整文件夹） |
 | `get_result.py` / `wait_trans.py` | 取转写全文 / 轮询等待 |

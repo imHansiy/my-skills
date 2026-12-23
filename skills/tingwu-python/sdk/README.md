@@ -145,7 +145,7 @@ c.export.save("zj78qpprw44rqxdp", "./out", file_type=2)   # 直接落盘
 # 上传音视频到指定文件夹
 r = c.trans.upload_file("周会.mp4", dir="工作/odoo")   # 文件夹名、路径、dirId 都行
 print(r["transId"], r["dirId"], r["isVideo"])
-c.trans.wait(r["transId"])                          # 等转写完成（status 1=成功）
+c.trans.wait(r["transId"])                          # 等转写完成（status 0=成功，2=失败）
 
 # 其他模块
 c.share.invite_info()          # 邀请码 + 微信二维码
