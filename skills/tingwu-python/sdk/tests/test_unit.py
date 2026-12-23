@@ -661,6 +661,26 @@ class _RecordingClient:
 
 
 class TestExtraResources:
+    def test_trans_status_constants_and_wait(self):
+        from tingwu.resources.trans import (
+            STATUS_FAILED,
+            STATUS_SUCCESS,
+            STATUS_TRANSLATING,
+        )
+
+        assert STATUS_SUCCESS == 0
+        assert STATUS_TRANSLATING == 1
+        assert STATUS_FAILED == 2
+        c = TingwuClient(ticket="_wkpof_" + "A" * 60)
+        c.session = FakeSession(
+            FakeResponse(200, {
+                "code": "0", "success": True,
+                "data": [{"transId": "t1", "status": STATUS_SUCCESS}],
+            })
+        )
+        st = c.trans.wait("t1", timeout=1, interval=0.01)
+        assert st["status"] == STATUS_SUCCESS
+
     def test_translate(self):
         from tingwu.resources.translate import TranslateResource
 
