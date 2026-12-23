@@ -1,6 +1,6 @@
 ---
 name: tingwu-python
-description: 通义听悟 (tingwu.aliyun.com) 非官方 Python SDK 与 CLI —— 上传本地音视频转写、等待结果、官方导出 docx/pdf/srt/md、文件夹管理、实时记录、播客链接转写。当用户要处理通义听悟的转写记录、把视频/音频转成字幕或文档、批量导出 SRT、或调用听悟内部 API 时使用。
+description: 通义听悟 (tingwu.aliyun.com) 非官方 Python SDK 与 CLI —— 上传本地音视频转写、等待结果、官方导出 docx/pdf/srt/md、文件夹管理、实时记录、播客链接转写、翻译、AI 实验室、文本润色、收藏夹、分享管理、回收站、钉钉待办、搜索历史与操作记录、OpenAPI 授权。当用户要处理通义听悟的转写记录、把视频/音频转成字幕或文档、批量导出 SRT、翻译/润色、管理收藏或分享、清理回收站、调用听悟内部 API 或 OpenAPI 时使用。
 license: MIT
 compatibility: >-
   Requires Python 3.9+. The SDK ships with this skill under sdk/;
