@@ -14,6 +14,11 @@ from .trash import TrashResource
 from .collect import CollectResource
 from .discover import DiscoverResource
 from .meeting import MeetingResource
+from .translate import TranslateResource
+from .polish import PolishResource
+from .dingtalk import DingTalkResource
+from .records import ClientRecordResource, HistoryResource, OperationRecordResource
+from .openapi import OpenApiClient, OpenApiResource
 
 __all__ = [
     "AccountResource",
@@ -28,4 +33,12 @@ __all__ = [
     "CollectResource",
     "DiscoverResource",
     "MeetingResource",
+    "TranslateResource",
+    "PolishResource",
+    "DingTalkResource",
+    "HistoryResource",
+    "OperationRecordResource",
+    "ClientRecordResource",
+    "OpenApiResource",
+    "OpenApiClient",
 ]

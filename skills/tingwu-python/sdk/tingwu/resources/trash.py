@@ -41,15 +41,15 @@ class TrashResource:
         )
         return res if raw else res.get("data", res)
 
-    def restore(self, trans_ids: "str | Sequence[str]", **extra: Any) -> Any:
-        """还原。"""
-        ids = [trans_ids] if isinstance(trans_ids, str) else list(trans_ids)
-        return self._c.request("revertTrashes", params={"transIds": ids, **extra})
+    def restore(self, trash_ids: "str | Sequence[str]", **extra: Any) -> Any:
+        """还原回收站条目。"""
+        ids = [trash_ids] if isinstance(trash_ids, str) else list(trash_ids)
+        return self._c.request("revertTrashes", params={"trashIds": ids, **extra})
 
-    def delete(self, trans_ids: "str | Sequence[str]", **extra: Any) -> Any:
-        """彻底删除指定项。"""
-        ids = [trans_ids] if isinstance(trans_ids, str) else list(trans_ids)
-        return self._c.request("delTrashes", params={"transIds": ids, **extra})
+    def delete(self, trash_ids: "str | Sequence[str]", **extra: Any) -> Any:
+        """彻底删除指定回收站条目。"""
+        ids = [trash_ids] if isinstance(trash_ids, str) else list(trash_ids)
+        return self._c.request("delTrashes", params={"trashIds": ids, **extra})
 
     def empty(self, **extra: Any) -> Any:
         """清空回收站。"""

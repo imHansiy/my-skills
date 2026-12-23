@@ -99,6 +99,13 @@ class TingwuClient:
         self._discover = None
         self._export = None
         self._meeting = None
+        self._translate = None
+        self._polish = None
+        self._dingtalk = None
+        self._history = None
+        self._operation_record = None
+        self._client_record = None
+        self._openapi = None
 
     # ------------------------------------------------------------------
     # ticket
@@ -500,6 +507,70 @@ class TingwuClient:
 
             self._export = ExportResource(self)
         return self._export
+
+    @property
+    def translate(self) -> Any:
+        """翻译：目标语言、文件翻译、段落翻译、AI 翻译。"""
+        if self._translate is None:
+            from .resources.translate import TranslateResource
+
+            self._translate = TranslateResource(self)
+        return self._translate
+
+    @property
+    def polish(self) -> Any:
+        """文本润色。"""
+        if self._polish is None:
+            from .resources.polish import PolishResource
+
+            self._polish = PolishResource(self)
+        return self._polish
+
+    @property
+    def dingtalk(self) -> Any:
+        """钉钉待办（接口当前可能未开放）。"""
+        if self._dingtalk is None:
+            from .resources.dingtalk import DingTalkResource
+
+            self._dingtalk = DingTalkResource(self)
+        return self._dingtalk
+
+    @property
+    def history(self) -> Any:
+        """文档内搜索历史。"""
+        if self._history is None:
+            from .resources.records import HistoryResource
+
+            self._history = HistoryResource(self)
+        return self._history
+
+    @property
+    def operation_record(self) -> Any:
+        """文档操作记录（播放进度 / 翻译语言）。"""
+        if self._operation_record is None:
+            from .resources.records import OperationRecordResource
+
+            self._operation_record = OperationRecordResource(self)
+        return self._operation_record
+
+    @property
+    def client_record(self) -> Any:
+        """客户端键值记录。"""
+        if self._client_record is None:
+            from .resources.records import ClientRecordResource
+
+            self._client_record = ClientRecordResource(self)
+        return self._client_record
+
+    @property
+    def openapi(self) -> Any:
+        """OpenAPI OAuth2 授权。"""
+        if self._openapi is None:
+            from .resources.openapi import OpenApiResource
+
+            self._openapi = OpenApiResource(self)
+        return self._openapi
+
     # ---- 便捷 ----
 
     def whoami(self) -> dict[str, Any]:
