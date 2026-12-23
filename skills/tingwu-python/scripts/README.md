@@ -35,7 +35,7 @@ from _bootstrap import client, out, die, add_common, apply_sdk_arg
 | `list_trans.py` | 转写记录列表 | 读 |
 | `search.py` | 按名称搜记录 | 读 |
 | `get_result.py` | 取全文 / SRT / VTT / MD，可写文件 | 读 |
-| `trash.py` | 回收站 | 读 |
+| `trash.py` | 回收站：列表 / 还原 / 彻底删除 / 清空 | 读写 |
 | `upload.py` | **上传音视频，可选等完直接导出** | 写 |
 | `wait_trans.py` | 等转写完成，可选随后导出 | 读 |
 | `export.py` | 导出 docx / pdf / srt / md | 写 |
@@ -44,6 +44,72 @@ from _bootstrap import client, out, die, add_common, apply_sdk_arg
 | `meeting.py` | 实时记录：创建 / 状态 / 停止 / 改名 | 写 |
 | `netsource.py` | 播客链接转写 | 写 |
 | `probe_action.py` | 探测未封装的 action 能否用 | 读 |
+| `translate.py` | 翻译：目标语言 / 文件 / AI / 段落 / 发现页内容 | 写 |
+| `polish.py` | 文本润色：读取 / 触发 / 等待 | 写 |
+| `lab.py` | AI 实验室：速览 / 关键词 / PPT / 问答 | 读写 |
+| `collect.py` | 收藏夹：列表 / 收藏 / 取消收藏 | 读写 |
+| `share.py` | 分享：配置 / 分享给用户 / 取消 / 历史 / 海报 / 载体 | 读写 |
+| `dingtodo.py` | 钉钉待办：详情 / 历史 / UnionId / 发送（当前接口 404） | 读写 |
+| `records.py` | 搜索历史 / 操作记录 / 客户端记录 | 读写 |
+| `openapi.py` | OpenAPI OAuth 授权与 `/openapi/v1/*` 调用 | 读写 |
+
+## 新增功能脚本
+
+```bash
+# 翻译
+python translate.py langs <transId>
+python translate.py open <transId> --source cn --target en
+python translate.py get <transId> --target en --kind file
+
+# 文本润色
+python polish.py get <transId> --wait
+python polish.py open <transId> --wait
+
+# AI 实验室
+python lab.py info <transId>
+python lab.py questions <transId>
+python lab.py ppt <transId>
+python lab.py key-status <transId>
+python lab.py ask <transId> "这次会议的主要结论是什么？"
+
+# 收藏夹
+python collect.py list
+python collect.py add <contentId>
+python collect.py remove <contentId>
+
+# 分享
+python share.py list-info
+python share.py config <transId>
+python share.py sync <transId> --status 1 --allow-save 1
+python share.py to-users <transId> <identifier> <userCO>
+python share.py cancel <transId> <userCO>
+python share.py history <userId>
+python share.py poster <transId>
+
+# 回收站（写操作）
+python trash.py --restore <trashId>
+python trash.py --delete <trashId> --yes
+python trash.py --empty --yes
+
+# 钉钉待办（当前线上接口返回 404）
+python dingtodo.py details <transId>
+python dingtodo.py history
+
+# 搜索历史 / 操作记录 / 客户端记录
+python records.py search-history <transId>
+python records.py search-history-update <transId> --co '{"key":"value"}'
+python records.py search-history-clear <transId>
+python records.py op-get <transId> --doc-type 0
+python records.py op-sync <transId> --doc-type 0 --play-progress 1000
+python records.py client-get --key EmptyMeetingCancel
+python records.py client-sync --value 1 --key SharePrivacyReminder --type 1 --bind-id <transId>
+
+# OpenAPI / OAuth2
+python openapi.py authorize --client-id <clientId> --scope user:base
+python openapi.py user-info --token <transToken> --fields aliyunUid
+python openapi.py result --token <transToken> --trans-id <transId>
+python openapi.py status --token <transToken> --trans-id <transId>
+```
 
 ## 文件夹管理
 

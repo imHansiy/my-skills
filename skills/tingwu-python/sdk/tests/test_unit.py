@@ -630,3 +630,172 @@ class TestEncoding:
             enable_utf8_output()  # 不抛即通过
         finally:
             sys.stdout = real
+
+
+# --------------------------------------------------------------------------
+# 新增功能资源（翻译 / 润色 / 钉钉待办 / 记录 / 分享 / 回收站 / OpenAPI）
+# --------------------------------------------------------------------------
+
+
+class _RecordingClient:
+    def __init__(self):
+        self.calls = []
+        self.base_url = "https://tingwu.aliyun.com"
+        self.timeout = 30.0
+        self.session = None
+
+    def request(self, action, *, params=None, raw=False, **kw):
+        self.calls.append(("request", action, params, raw))
+        return {"ok": True}
+
+    def direct(self, name, *, body=None, raw=False, **kw):
+        self.calls.append(("direct", name, body, raw))
+        return {"ok": True}
+
+    def call_path(self, path, *, body=None, raw=False, **kw):
+        self.calls.append(("call_path", path, body, raw))
+        return {"ok": True}
+
+    def _headers(self, extra=None):
+        return dict(extra or {})
+
+
+class TestExtraResources:
+    def test_translate(self):
+        from tingwu.resources.translate import TranslateResource
+
+        c = _RecordingClient()
+        r = TranslateResource(c)
+        r.target_languages("t1")
+        assert c.calls[-1][1] == "getTransTranslateTargetLang"
+        assert c.calls[-1][2] == {"transId": "t1"}
+        r.open("t1", "cn", "en")
+        assert c.calls[-1][1] == "openFileTranslate"
+        assert c.calls[-1][2]["targetLanguage"] == "en"
+        r.file("t1", "en")
+        assert c.calls[-1][0] == "direct" and c.calls[-1][1] == "get_file_translation"
+        assert c.calls[-1][2]["action"] == "getFileTranslation"
+        r.lab("t1", "en")
+        assert c.calls[-1][1] == "get_lab_translation"
+        r.paragraph("t1", "cn", "en", "v1", "doc")
+        assert c.calls[-1][1] == "translateParagraph"
+        assert c.calls[-1][2]["paragraphVersion"] == "v1"
+        r.content_file("c1", "en")
+        assert c.calls[-1][1] == "/explore/content/getFileTranslation"
+        assert c.calls[-1][2]["contentId"] == "c1"
+
+    def test_polish(self):
+        from tingwu.resources.polish import PolishResource
+
+        c = _RecordingClient()
+        r = PolishResource(c)
+        r.get("t1")
+        assert c.calls[-1][1] == "getFileTextPolish"
+        r.open("t1")
+        assert c.calls[-1][1] == "openFileTextPolish"
+
+    def test_dingtalk(self):
+        from tingwu.resources.dingtalk import DingTalkResource
+
+        c = _RecordingClient()
+        r = DingTalkResource(c)
+        r.details("t1")
+        assert c.calls[-1][1] == "getDingToDoDetails"
+        r.history()
+        assert c.calls[-1][1] == "getDingToDoHistory"
+        r.send("s", "d", 123, ["u1"], ["u2"])
+        assert c.calls[-1][1] == "sendDingToDo"
+        assert c.calls[-1][2]["dueUnixTime"] == 123
+
+    def test_records(self):
+        from tingwu.resources.records import (
+            ClientRecordResource,
+            HistoryResource,
+            OperationRecordResource,
+        )
+
+        c = _RecordingClient()
+        h = HistoryResource(c)
+        h.get("t1")
+        assert c.calls[-1][1] == "getTransDocSearchHistory"
+        h.update("t1", {"k": "v"}, 1)
+        assert c.calls[-1][2]["returnNewList"] == 1
+        op = OperationRecordResource(c)
+        op.get("t1", 0)
+        assert c.calls[-1][1] == "/operationRecord/request?getOperationRecord"
+        op.sync("t1", 0, play_progress=10, translation_lang="cn_2")
+        assert c.calls[-1][2]["playProgress"] == 10
+        cr = ClientRecordResource(c)
+        cr.get("SharePrivacyReminder", record_type=1, record_bind_id="t1")
+        assert c.calls[-1][2]["recordBindId"] == "t1"
+        cr.sync(1, "SharePrivacyReminder", record_type=1, record_bind_id="t1")
+        assert c.calls[-1][2]["recordValue"] == 1
+
+    def test_share_and_trash(self):
+        from tingwu.resources.share import ShareResource
+        from tingwu.resources.trash import TrashResource
+
+        c = _RecordingClient()
+        s = ShareResource(c)
+        s.list_info()
+        assert c.calls[-1][1] == "getShareListInfo"
+        s.config_for("t1")
+        assert c.calls[-1][2]["transId"] == "t1"
+        s.sync_new_config(transId="t1", status=1)
+        assert c.calls[-1][1] == "syncShareConfig"
+        assert c.calls[-1][2]["linkSwitch"] == 0
+        assert c.calls[-1][2]["viewPermission"] == 1
+        s.carrier("t1", 1)
+        assert c.calls[-1][1] == "/share/getShareCarrier"
+        assert c.calls[-1][2]["carrierType"] == 1
+        s.cancel_to_user(["u1"], "t1")
+        assert c.calls[-1][1] == "cancelShareToUser"
+        t = TrashResource(c)
+        t.restore(["x1", "x2"])
+        assert c.calls[-1][2]["trashIds"] == ["x1", "x2"]
+        t.delete("x1")
+        assert c.calls[-1][2]["trashIds"] == ["x1"]
+
+    def test_openapi_resource_and_client(self):
+        from tingwu.resources.openapi import OpenApiClient, OpenApiResource
+
+        class _Resp:
+            status_code = 200
+            text = "{}"
+
+            def __init__(self, body):
+                self._body = body
+
+            def json(self):
+                return self._body
+
+        class _Session:
+            def __init__(self):
+                self.calls = []
+
+            def post(self, url, **kw):
+                self.calls.append((url, kw))
+                return _Resp({"success": True, "data": {"redirectUri": "https://x"}})
+
+        c = _RecordingClient()
+        c.session = _Session()
+        data = OpenApiResource(c).authorize("cid", ["user:base"])
+        assert data["redirectUri"] == "https://x"
+        url, kw = c.session.calls[-1]
+        assert url == "https://tingwu.aliyun.com/openapi/oauth2/authorize"
+        assert kw["data"] == [("client_id", "cid"), ("scope", "user:base")]
+
+        class _Session2:
+            def __init__(self):
+                self.calls = []
+
+            def post(self, url, **kw):
+                self.calls.append((url, kw))
+                return _Resp({"success": True, "data": {"ok": True}})
+
+        api = OpenApiClient("tok", session=_Session2())
+        assert api.user_info(["aliyunUid"]) == {"ok": True}
+        url, kw = api.session.calls[-1]
+        assert url == "https://tingwu.aliyun.com/openapi/v1/user/info"
+        assert kw["headers"]["Authorization"] == "Bearer tok"
+        assert kw["json"] == {"fields": ["aliyunUid"]}

@@ -114,9 +114,51 @@ python get_result.py <transId> --info          # 句数/时长/说话人
 | `meeting.py create\|status\|stop\|rename` | 实时记录 |
 | `netsource.py URL` | 播客链接转写 |
 | `probe_action.py ACTION '{json}'` | 探测未封装的 action |
+| `translate.py` | 翻译：目标语言 / 文件 / AI / 段落 / 发现页内容 |
+| `polish.py` | 文本润色：读取 / 触发 / 等待 |
+| `lab.py` | AI 实验室：速览 / 关键词 / PPT / 问答 |
+| `collect.py` | 收藏夹：列表 / 收藏 / 取消 |
+| `share.py` | 分享：配置 / 分享给用户 / 取消 / 历史 / 海报 / 载体 |
+| `dingtodo.py` | 钉钉待办（当前线上接口返回 404） |
+| `records.py` | 搜索历史 / 操作记录 / 客户端记录 |
+| `openapi.py` | OpenAPI OAuth 授权与 `/openapi/v1/*` 调用 |
 
 都要先 `cd <skill>/scripts`。
 全部支持 `--json`。细节见 [scripts/README.md](scripts/README.md)。
+
+## 扩展功能速览
+
+```bash
+# 翻译
+python scripts/translate.py langs <transId>
+python scripts/translate.py open <transId> --source cn --target en
+python scripts/translate.py get <transId> --target en --kind file
+
+# AI 实验室 / 文本润色
+python scripts/lab.py info <transId>
+python scripts/lab.py ppt <transId>
+python scripts/lab.py ask <transId> "主要结论？"
+python scripts/polish.py get <transId> --wait
+
+# 收藏 / 分享 / 回收站
+python scripts/collect.py list
+python scripts/share.py config <transId>
+python scripts/trash.py --restore <trashId>
+
+# 搜索历史 / 操作记录 / 客户端记录
+python scripts/records.py search-history <transId>
+python scripts/records.py op-get <transId> --doc-type 0
+python scripts/records.py client-get
+
+# OpenAPI / OAuth2
+python scripts/openapi.py authorize --client-id <clientId> --scope user:base
+python scripts/openapi.py result --token <transToken> --trans-id <transId>
+```
+
+SDK 对应资源：`c.translate`、`c.polish`、`c.lab`、`c.collect`、`c.share`、
+`c.trash`、`c.dingtalk`、`c.history`、`c.operation_record`、`c.client_record`、
+`c.openapi`；开放接口独立客户端 `OpenApiClient(trans_token)`。详见
+[references/API.md](references/API.md)。
 
 SDK 还自带一个 `python -m tingwu <子命令>` CLI（`ls` / `dirs` / `get` / `srt` /
 `raw` / `doc` / `meeting` 等），参数见 [references/CLI.md](references/CLI.md)。
@@ -148,7 +190,7 @@ SDK 还自带一个 `python -m tingwu <子命令>` CLI（`ls` / `dirs` / `get` /
 
 9. **跑测试不要设 `PYTHONIOENCODING=utf-8`**（`TestEncoding` 会因环境变量失败）：
    ```bash
-   PYTHONUTF8=0 python -m pytest tests/test_unit.py -q    # 66 passed
+   PYTHONUTF8=0 python -m pytest tests/test_unit.py -q    # 70 passed
    ```
 
 10. **不要猜接口**。新增 action 先用 `c.request(action, params=..., raw=True)` 探测，
@@ -156,6 +198,21 @@ SDK 还自带一个 `python -m tingwu <子命令>` CLI（`ls` / `dirs` / `get` /
 
 11. **成功响应不等于成功**。历史上 `importFile` 返回 `code:"0"` 却不创建记录。
     写操作后回列表确认。
+
+12. **文本润色要先触发**：直接 `c.polish.get()` 在无结果时会返回
+    `LAB.textPolishResultError`；先 `c.polish.open(trans_id)` 再轮询。部分记录
+    可能因服务端限制返回 `LAB.InvalidRequest` / `CMN.ServerError`。
+
+13. **操作记录需要 `docType`**：`c.operation_record.get(doc_id, doc_type=0)`，
+    普通转写用 `0`，发现页内容用 `1`；缺参数会返回 `OPREC.InvalidRequest`。
+
+14. **钉钉待办接口当前 404**：`c.dingtalk` / `dingtodo.py` 按前端协议实现，
+    2026-12-23 实测 `/api/notify/request` 返回 HTTP 404；服务端开放后即可使用。
+
+15. **OpenAPI 授权不走 `/api` 前缀**：`c.openapi.authorize()` 请求
+    `https://tingwu.aliyun.com/openapi/oauth2/authorize`（表单 `client_id` +
+    重复 `scope`），返回 `data.redirectUri`；开放接口 `/openapi/v1/*` 用
+    `OpenApiClient(transToken)` 的 `Authorization: Bearer` 调用。
 
 ## 数据约定
 

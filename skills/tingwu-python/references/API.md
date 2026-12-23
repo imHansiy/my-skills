@@ -18,8 +18,15 @@ c = TingwuClient(ticket=Ticket.load().value)   # ticket 必须显式传
 | `c.collect` | 收藏 |
 | `c.discover` | 发现页：分类 / 播客 / 推荐 |
 | `c.subscription` | 签到、剩余时长 |
-| `c.lab` | AI 速览 / 问答 |
-| `c.trash` | 回收站 |
+| `c.lab` | AI 速览 / 问答 / PPT / 关键词 |
+| `c.translate` | 翻译：目标语言 / 文件 / AI / 段落 |
+| `c.polish` | 文本润色 |
+| `c.dingtalk` | 钉钉待办（当前线上接口 404） |
+| `c.history` | 文档内搜索历史 |
+| `c.operation_record` | 操作记录（播放进度 / 翻译语言） |
+| `c.client_record` | 客户端键值记录 |
+| `c.openapi` | OpenAPI OAuth2 授权 |
+| `c.trash` | 回收站：列表 / 还原 / 删除 / 清空 |
 | `c.notice` | 站内通知 |
 
 ## c.trans
@@ -191,6 +198,126 @@ c.collect.iter_all()                     # 自动翻页
 - `getCollectList` 的 `total` 在**响应顶层**，不在 `data` 里（`data` 是列表）。
 - 收藏列表的 `filter` 用 `source`/`keyword`/`lang`/`mediaType`，
   **没有** `status`/`dirId`，传 `status` 会 `COL.InvalidRequest`。
+
+## c.translate（实测）
+
+```python
+c.translate.target_languages(tid)          # 可用目标语言（部分记录返回空字符串）
+c.translate.open(tid, "cn", "en")          # 触发文件翻译 openFileTranslate
+c.translate.open_translation(tid, "cn", "en")
+c.translate.file(tid, "en")                # 读文件翻译结果
+c.translate.lab(tid, "en")                 # 读 AI 翻译结果
+c.translate.paragraph(tid, "cn", "en", paragraph_version="", source_doc="")
+c.translate.content_file(content_id, "en") # 发现页内容
+c.translate.content_lab(content_id, "en")
+c.translate.content_open(content_id, "cn", "en")
+```
+
+- 文件翻译通常先 `open` 触发，再 `file` 取结果；`lab` 返回 `allLabTranslates`。
+- `target_languages` 对没有翻译配置的记录会返回 `""`。
+
+## c.polish
+
+```python
+c.polish.get(tid)               # textPolishStatus / textPolishedDoc
+c.polish.open(tid)              # 触发/刷新润色
+c.polish.wait(tid, timeout=120) # 轮询到 completed 并解析 JSON
+```
+
+- 未触发过润色时直接 `get` 会返回 `LAB.textPolishResultError`；先 `open`。
+- 部分记录可能返回 `LAB.InvalidRequest` / `CMN.ServerError`（服务端限制）。
+
+## c.dingtalk（接口当前 404）
+
+```python
+c.dingtalk.details(tid)
+c.dingtalk.history()
+c.dingtalk.union_id(user_info)
+c.dingtalk.send(subject, description, due_unix_time, executor_cos, participant_cos)
+c.dingtalk.create(tid)
+```
+
+- 按前端 `/api/notify/request` 协议实现；2026-12-23 实测该路径返回 HTTP 404。
+
+## c.history / c.operation_record / c.client_record
+
+```python
+c.history.get(tid)
+c.history.update(tid, trans_doc_search_co, update_type=0)
+c.history.delete(tid)
+
+c.operation_record.get(doc_id, doc_type=0)   # 0=普通转写，1=发现页内容
+c.operation_record.sync(doc_id, doc_type=0, play_progress=..., translation_lang="cn_2")
+
+c.client_record.get("EmptyMeetingCancel", record_type=0)
+c.client_record.sync(1, "EmptyMeetingCancel", record_type=0)
+c.client_record.share_privacy_get(bind_id)
+c.client_record.share_privacy_set(bind_id, 1)
+```
+
+- `operation_record.get` 缺 `docType`/`docId` 会返回 `OPREC.InvalidRequest`。
+- `client_record` 的 `record_type=1` + `record_key="SharePrivacyReminder"` 对应分享隐私提示。
+
+## c.share（扩展）
+
+```python
+c.share.list_info()                       # 未读分享数等
+c.share.config_for(tid)                   # 某条记录的分享配置
+c.share.sync_new_config(transId=tid, status=1, allowSave=1)
+c.share.share_to_users(users, identifier, tid)
+c.share.cancel_to_user(users, tid)
+c.share.user_history(user_id)
+c.share.save_share(tid)
+c.share.delete_me(tids)
+c.share.poster_put_link(tid)
+c.share.carrier(tid, 2)                   # 0=微信 1=二维码 2=链接 3=钉钉 5=海报 6=QQ 7=微博 8=QQZ
+c.share.public_config_for(tid, identifier)
+```
+
+- `sync_new_config` 默认补 `linkSwitch=0`、`viewPermission=1`。
+- `carrier` 对发现页内容传 `content_id=`。
+
+## c.trash（已修正）
+
+```python
+c.trash.list(keyword="")          # getTrashList
+c.trash.restore(trash_ids)        # revertTrashes（参数名 trashIds）
+c.trash.delete(trash_ids)         # delTrashes（参数名 trashIds）
+c.trash.empty()                   # delAllTrashes
+```
+
+## c.lab（补充）
+
+```python
+c.lab.key_status(tid)             # 传 transIds 数组（传 transId 返回空）
+c.lab.ppt_info(tid)               # content=["labPptInfo"]
+c.lab.add_keywords(tid, keywords)
+c.lab.delete_keywords(tid, ids)
+c.lab.delete_ppt_pic(tid, ppt_ids)
+c.lab.export_ppt_pic(export_trans_id, ppt_id)
+```
+
+## OpenAPI / OAuth2
+
+```python
+from tingwu import OpenApiClient
+
+# 1. 用听悟登录 cookie 同意第三方授权
+data = c.openapi.authorize("client_id", ["user:base", "trans:read"])
+# data["redirectUri"] 即授权回跳地址
+
+# 2. 第三方应用用 transToken 调开放接口
+api = OpenApiClient("<transToken>")
+api.user_info(["aliyunUid"])
+api.user_extend_info(["aliyunUid"])
+api.trans_result(tid)
+api.trans_extensions(tid, ["summary"])
+api.trans_status([tid])
+api.trans_submit({...})
+```
+
+- 授权接口是 `https://tingwu.aliyun.com/openapi/oauth2/authorize`（无 `/api` 前缀）。
+- 开放接口是 `/openapi/v1/*`，使用 `Authorization: Bearer <transToken>`。
 
 ## 底层调用
 
