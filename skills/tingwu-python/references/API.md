@@ -291,6 +291,8 @@ c.trash.empty()                   # delAllTrashes
 ```python
 c.lab.key_status(tid)             # 传 transIds 数组（传 transId 返回空）
 c.lab.ppt_info(tid)               # content=["labPptInfo"]
+c.lab.summary_info(tid)           # content=["labSummaryInfo"]
+c.lab.qa_info(tid)                # content=["labQaInfo"]
 c.lab.add_keywords(tid, keywords)
 c.lab.delete_keywords(tid, ids)
 c.lab.delete_ppt_pic(tid, ppt_ids)

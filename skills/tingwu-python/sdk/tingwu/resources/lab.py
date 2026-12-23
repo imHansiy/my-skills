@@ -45,6 +45,14 @@ class LabResource:
         """读取提取 PPT 的结果。"""
         return self.all_info(trans_id, content=["labPptInfo"])
 
+    def summary_info(self, trans_id: str) -> Any:
+        """读取智能速览 / 章节速览等摘要结果。"""
+        return self.all_info(trans_id, content=["labSummaryInfo"])
+
+    def qa_info(self, trans_id: str) -> Any:
+        """读取问答 / 要点回顾结果。"""
+        return self.all_info(trans_id, content=["labQaInfo"])
+
     def add_keywords(self, trans_id: str, keywords: list[str]) -> Any:
         """添加关键词。"""
         return self._c.request(
